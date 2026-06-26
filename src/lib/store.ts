@@ -34,13 +34,23 @@ export async function castVote(candidateId: string): Promise<boolean> {
 }
 
 // 4. Export getLiveVotes
-export async function getLiveVotes(): Promise<Record<string, number>> {
+export async function getLiveVotes(): Promise<VoteMap> {
   try {
     const res = await fetch("/api/results");
     if (!res.ok) return localCache;
+
     const data = await res.json();
-    localCache = data;
-    return data;
+
+    // Transform array: [{id: 'c1', count: 0}, ...] -> {c1: 0, ...}
+    const newCache: VoteMap = {};
+    if (Array.isArray(data)) {
+      data.forEach((row: any) => {
+        newCache[row.id] = Number(row.count) || 0;
+      });
+    }
+
+    localCache = newCache;
+    return newCache;
   } catch {
     return localCache;
   }

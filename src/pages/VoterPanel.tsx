@@ -16,66 +16,64 @@ export function VoterPanel() {
   const [locked, setLocked] = useState(false);
   const [countdown, setCountdown] = useState(LOCK_SECONDS);
 
+  console.log("Current Locked Status:", locked, "Countdown:", countdown);
+
   useEffect(() => {
     primeAudio();
   }, []);
 
-  // countdown timer while locked
   useEffect(() => {
     if (!locked) return;
-    setCountdown(LOCK_SECONDS);
-    const start = Date.now();
-    const id = setInterval(() => {
-      const remaining = Math.max(0, LOCK_SECONDS - Math.round((Date.now() - start) / 1000));
-      setCountdown(remaining);
-      if (remaining <= 0) {
-        clearInterval(id);
-        setLocked(false);
-        setSuccess(null);
-      }
-    }, 250);
-    return () => clearInterval(id);
+
+    const timer = setInterval(() => {
+      setCountdown((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          // FORCE state update
+          setLocked(false);
+          setSuccess(null);
+          return LOCK_SECONDS;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
   }, [locked]);
 
   const handleConfirm = () => {
     if (!confirming || locked) return;
+
     const c = confirming;
-    setConfirming(null);
-    castVote(c.id);
-    // feedback: vibration + sound + green light + lock
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-      navigator.vibrate([120, 60, 120, 60, 200]);
-    }
+
+    // 1. Fire non-React side effects first
     playVoteSound();
+    document.body.classList.add("flash-active");
+    setTimeout(() => document.body.classList.remove("flash-active"), 1600);
+    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
+      navigator.vibrate([200]);
+    }
+
+    // 2. Perform the server call
+    castVote(c.id);
+
+    // 3. Update React state in one go
     setSuccess(c);
+    setConfirming(null);
     setLocked(true);
   };
-
   const rows = useMemo(() => CANDIDATES, []);
 
   return (
     <div className="min-h-screen bg-[#07152b]">
-      {/* ambient background flourishes */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -left-32 top-20 h-96 w-96 rounded-full bg-gold/5 blur-3xl" />
         <div className="absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-indigo-500/5 blur-3xl" />
       </div>
 
       <div className="relative">
-        {/* Compact header — fits 8 candidates on one screen */}
         <SchoolHeader variant="voter" compact />
-
         <main className="mx-auto max-w-6xl px-3 pb-4 sm:px-6">
-          {/* 5-column header — visible on tablet & up */}
-          <div className="hidden rounded-xl border border-gold/15 bg-white/[0.04] px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-gold/70 md:grid md:grid-cols-[44px_56px_minmax(0,1.4fr)_56px_minmax(0,1fr)] md:items-center md:gap-3 lg:gap-5">
-            <div>Sr.</div>
-            <div className="text-center">Photo</div>
-            <div>Name</div>
-            <div className="text-center">Symbol</div>
-            <div className="text-center">Action</div>
-          </div>
-
-          {/* Single column — one candidate below the other, all screen sizes */}
           <div className="mt-2 space-y-2 md:mt-2.5 md:space-y-2.5">
             {rows.map((c, i) => (
               <CandidateRow
@@ -90,7 +88,6 @@ export function VoterPanel() {
         </main>
       </div>
 
-      {/* Confirm modal */}
       {confirming && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 px-6 backdrop-blur-sm">
           <motion.div
@@ -98,29 +95,27 @@ export function VoterPanel() {
             animate={{ scale: 1, opacity: 1 }}
             className="w-full max-w-sm rounded-3xl border border-gold/30 bg-ink p-8 text-center shadow-2xl"
           >
-            <p className="text-xs uppercase tracking-[0.3em] text-gold/70">Confirm Your Vote</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-gold/70">
+              Confirm Your Vote
+            </p>
             <div className="mt-5 flex items-center justify-center gap-4">
               <Emblem emblem={confirming.emblem} className="h-14 w-14" />
               <div className="text-left">
                 <p className="whitespace-nowrap font-serif text-2xl font-bold text-cream">
                   {confirming.name}
                 </p>
-                <p className="text-xs text-gold/80 uppercase tracking-wide">{confirming.position}</p>
               </div>
             </div>
-            <p className="mt-5 text-sm text-cream/60">
-              Once confirmed, your vote cannot be changed. Please verify carefully.
-            </p>
             <div className="mt-7 flex gap-3">
               <button
                 onClick={() => setConfirming(null)}
-                className="flex-1 rounded-xl border border-white/15 px-4 py-3 text-sm font-medium text-cream/80 transition hover:bg-white/5"
+                className="flex-1 rounded-xl border border-white/15 px-4 py-3 text-sm text-cream/80"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirm}
-                className="flex-1 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-900/40 transition hover:from-emerald-300 hover:to-emerald-500"
+                className="flex-1 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white"
               >
                 Confirm Vote
               </button>
@@ -211,7 +206,9 @@ function CandidateRow({
           {candidate.name}
         </p>
         <div className="mt-0.5 flex items-center gap-2">
-          <span className="text-[11px] text-cream/50">{candidate.classInfo}</span>
+          <span className="text-[11px] text-cream/50">
+            {candidate.classInfo}
+          </span>
           <span className="inline-block rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-medium tracking-wide text-gold/90">
             {candidate.position}
           </span>
@@ -220,7 +217,10 @@ function CandidateRow({
 
       <div className="hidden md:flex md:justify-center">
         <div className="rounded-lg bg-white/[0.04] p-1 ring-1 ring-white/10">
-          <Emblem emblem={candidate.emblem} className="h-10 w-10 lg:h-12 lg:w-12" />
+          <Emblem
+            emblem={candidate.emblem}
+            className="h-10 w-10 lg:h-12 lg:w-12"
+          />
         </div>
       </div>
 

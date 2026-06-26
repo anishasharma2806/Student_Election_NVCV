@@ -10,21 +10,22 @@ type Props = {
 
 export function VoteSuccessOverlay({ candidate, countdown }: Props) {
   return (
-    <AnimatePresence>
-      {candidate && (
+    <AnimatePresence mode="wait">
+      {candidate !== null && (
         <motion.div
+          key="success-overlay"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           className="fixed inset-0 z-50 flex items-center justify-center"
         >
-          {/* green blink layer */}
+          {/* Green Blink Layer */}
           <div
             className="absolute inset-0"
             style={{
               background:
                 "radial-gradient(circle at center, rgba(34,197,94,0.55), rgba(6,21,43,0.92))",
-              animation: "greenBlink 1.6s ease-in-out 2",
+              animation: "greenBlink 1.6s ease-in-out 1",
             }}
           />
 
@@ -34,9 +35,10 @@ export function VoteSuccessOverlay({ candidate, countdown }: Props) {
             transition={{ type: "spring", stiffness: 200, damping: 18 }}
             className="relative z-10 mx-6 w-full max-w-md rounded-3xl border border-emerald-400/40 bg-ink/90 p-8 text-center shadow-2xl backdrop-blur-xl"
           >
+            {/* THE CRASH WAS HERE: Replaced the invalid array with a simple rotation start point */}
             <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1, rotate: [0, -10, 10, 0] }}
+              initial={{ scale: 0, rotate: -20 }}
+              animate={{ scale: 1, rotate: 0 }}
               transition={{ delay: 0.15, type: "spring", stiffness: 220 }}
               className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/15 ring-4 ring-emerald-400/40"
             >
@@ -51,9 +53,13 @@ export function VoteSuccessOverlay({ candidate, countdown }: Props) {
             </p>
 
             <div className="mt-6 flex items-center justify-center gap-4 rounded-2xl bg-white/5 p-4">
-              {candidate && <Emblem emblem={candidate.emblem} className="h-12 w-12" />}
+              {candidate && (
+                <Emblem emblem={candidate.emblem} className="h-12 w-12" />
+              )}
               <div className="text-left">
-                <p className="font-semibold text-lg text-cream">{candidate?.name}</p>
+                <p className="font-semibold text-lg text-cream">
+                  {candidate?.name}
+                </p>
                 <p className="text-xs text-gold/80 tracking-wide uppercase">
                   {candidate?.position}
                 </p>
@@ -65,7 +71,7 @@ export function VoteSuccessOverlay({ candidate, countdown }: Props) {
                 Next voter in
               </p>
               <div className="mt-2 flex items-center justify-center gap-2">
-                <span className="font-serif text-5xl font-bold tabular-nums text-gold">
+                <span className="relative z-50 block font-serif text-5xl font-bold tabular-nums text-gold">
                   {countdown}
                 </span>
                 <span className="text-cream/60">sec</span>

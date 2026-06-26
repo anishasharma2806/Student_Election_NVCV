@@ -71,7 +71,7 @@ export function AdminLogin({ onSuccess }: Props) {
         <main className="mx-auto max-w-md px-6 pb-24">
           <motion.form
             onSubmit={submit}
-            animate={shake ? { x: [0, -10, 10, -8, 8, 0] } : {}}
+            animate={shake ? { x: [-10, 10, 0] } : { x: 0 }}
             transition={{ duration: 0.4 }}
             className="glass rounded-3xl p-8 shadow-2xl"
           >
@@ -79,7 +79,9 @@ export function AdminLogin({ onSuccess }: Props) {
               <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gold/10 ring-1 ring-gold/30">
                 <ShieldCheck className="h-7 w-7 text-gold" />
               </div>
-              <h2 className="font-serif text-2xl font-bold text-cream">Control Room Login</h2>
+              <h2 className="font-serif text-2xl font-bold text-cream">
+                Control Room Login
+              </h2>
               <p className="mt-1 text-xs uppercase tracking-[0.25em] text-cream/50">
                 Authorised personnel only
               </p>
@@ -119,7 +121,11 @@ export function AdminLogin({ onSuccess }: Props) {
                 className="absolute right-4 top-1/2 -translate-y-1/2 text-cream/40 transition hover:text-cream/70"
                 aria-label={showPw ? "Hide password" : "Show password"}
               >
-                {showPw ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                {showPw ? (
+                  <EyeOff className="h-5 w-5" />
+                ) : (
+                  <Eye className="h-5 w-5" />
+                )}
               </button>
             </div>
 
@@ -132,7 +138,8 @@ export function AdminLogin({ onSuccess }: Props) {
 
             {lockRemaining > 0 && (
               <p className="mb-4 flex items-center justify-center gap-2 rounded-lg bg-amber-500/10 px-4 py-2 text-sm text-amber-300">
-                <Lock className="h-4 w-4" /> Locked — try again in {lockRemaining}s
+                <Lock className="h-4 w-4" /> Locked — try again in{" "}
+                {lockRemaining}s
               </p>
             )}
 
@@ -168,7 +175,8 @@ export function AdminLogin({ onSuccess }: Props) {
           <p className="mt-6 flex items-center justify-center gap-2 text-center text-[11px] leading-relaxed text-cream/30">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
             <span>
-              Credentials verified server-side · brute-force protected · session expires after 10 min
+              Credentials verified server-side · brute-force protected · session
+              expires after 10 min
             </span>
           </p>
         </main>
@@ -185,7 +193,9 @@ function ForgotPassword({ onClose }: { onClose: () => void }) {
   const [resetToken, setResetToken] = useState("");
   const [newId, setNewId] = useState("");
   const [newPw, setNewPw] = useState("");
-  const [msg, setMsg] = useState<{ type: "error" | "ok"; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ type: "error" | "ok"; text: string } | null>(
+    null,
+  );
   const [loading, setLoading] = useState(false);
 
   const verify = async (e: React.FormEvent) => {
@@ -198,7 +208,10 @@ function ForgotPassword({ onClose }: { onClose: () => void }) {
       setResetToken(res.resetToken);
       setStep(2);
     } else {
-      setMsg({ type: "error", text: "This email is not registered with the election control room." });
+      setMsg({
+        type: "error",
+        text: "This email is not registered with the election control room.",
+      });
     }
   };
 
@@ -227,8 +240,12 @@ function ForgotPassword({ onClose }: { onClose: () => void }) {
             <KeyRound className="h-5 w-5 text-gold" />
           </div>
           <div>
-            <h3 className="font-serif text-xl font-bold text-cream">Reset Credentials</h3>
-            <p className="text-xs text-cream/50">Secure recovery via registered email</p>
+            <h3 className="font-serif text-xl font-bold text-cream">
+              Reset Credentials
+            </h3>
+            <p className="text-xs text-cream/50">
+              Secure recovery via registered email
+            </p>
           </div>
         </div>
 
@@ -252,7 +269,9 @@ function ForgotPassword({ onClose }: { onClose: () => void }) {
               />
             </div>
             {msg && (
-              <p className="mb-4 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-300">{msg.text}</p>
+              <p className="mb-4 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-300">
+                {msg.text}
+              </p>
             )}
             <div className="flex gap-3">
               <button
@@ -267,7 +286,11 @@ function ForgotPassword({ onClose }: { onClose: () => void }) {
                 disabled={loading}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-gold to-amber-600 px-4 py-3 text-sm font-bold text-ink transition hover:from-gold-soft hover:to-amber-500 disabled:opacity-50"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Verify Email"}
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  "Verify Email"
+                )}
               </button>
             </div>
           </form>
@@ -306,7 +329,9 @@ function ForgotPassword({ onClose }: { onClose: () => void }) {
               />
             </div>
             {msg && (
-              <p className="mb-4 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-300">{msg.text}</p>
+              <p className="mb-4 rounded-lg bg-red-500/10 px-4 py-2 text-sm text-red-300">
+                {msg.text}
+              </p>
             )}
             <div className="flex gap-3">
               <button
@@ -321,7 +346,11 @@ function ForgotPassword({ onClose }: { onClose: () => void }) {
                 disabled={loading}
                 className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:from-emerald-300 hover:to-emerald-500 disabled:opacity-50"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Update Credentials"}
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  "Update Credentials"
+                )}
               </button>
             </div>
           </form>
@@ -332,7 +361,9 @@ function ForgotPassword({ onClose }: { onClose: () => void }) {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 ring-4 ring-emerald-400/30">
               <ShieldCheck className="h-7 w-7 text-emerald-400" />
             </div>
-            <h4 className="font-serif text-xl font-bold text-emerald-300">Credentials Updated</h4>
+            <h4 className="font-serif text-xl font-bold text-emerald-300">
+              Credentials Updated
+            </h4>
             <p className="mt-2 text-sm text-cream/60">
               Your new Admin ID and Password are now active. A confirmation has
               been sent to the registered recovery email. You may now log in.

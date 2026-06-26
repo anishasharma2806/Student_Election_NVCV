@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { LogOut, RotateCcw, Crown, BarChart3, Users, Trophy, Loader2 } from "lucide-react";
+import {
+  LogOut,
+  RotateCcw,
+  Crown,
+  BarChart3,
+  Users,
+  Trophy,
+  Loader2,
+} from "lucide-react";
 import { CANDIDATES } from "../lib/candidates";
 import {
   getVotes,
@@ -24,7 +32,13 @@ export function AdminPanel({ onLogout }: Props) {
   // Vote sync
   useEffect(() => {
     const unsub = subscribe(() => {
-      setVotes(getVotes());
+      // 1. Fetch the absolute latest clean dictionary from store
+      const freshVotes = getVotes();
+
+      // 2. Force update state with a fresh object
+      setVotes({ ...freshVotes });
+
+      // 3. Reset the timer
       setLastSync(new Date());
     });
     return unsub;
@@ -60,7 +74,12 @@ export function AdminPanel({ onLogout }: Props) {
         touchSession();
       }
     };
-    const events: (keyof WindowEventMap)[] = ["mousemove", "click", "keydown", "scroll"];
+    const events: (keyof WindowEventMap)[] = [
+      "mousemove",
+      "click",
+      "keydown",
+      "scroll",
+    ];
     events.forEach((ev) => window.addEventListener(ev, onActivity));
     return () => {
       events.forEach((ev) => window.removeEventListener(ev, onActivity));
@@ -72,7 +91,9 @@ export function AdminPanel({ onLogout }: Props) {
       <div className="flex min-h-screen items-center justify-center bg-[#07152b]">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-10 w-10 animate-spin text-gold" />
-          <p className="text-sm uppercase tracking-[0.2em] text-cream/50">Verifying session…</p>
+          <p className="text-sm uppercase tracking-[0.2em] text-cream/50">
+            Verifying session…
+          </p>
         </div>
       </div>
     );
@@ -84,15 +105,18 @@ export function AdminPanel({ onLogout }: Props) {
     (a, b) => (votes[b.id] ?? 0) - (votes[a.id] ?? 0),
   )[0];
   const leaderVotes = votes[leader.id] ?? 0;
-  const isTie = CANDIDATES.filter((c) => (votes[c.id] ?? 0) === leaderVotes).length > 1 && leaderVotes > 0;
+  const isTie =
+    CANDIDATES.filter((c) => (votes[c.id] ?? 0) === leaderVotes).length > 1 &&
+    leaderVotes > 0;
 
   const handleLogout = () => {
     logout();
     onLogout();
   };
 
-  const handleReset = () => {
-    setVotes(resetVotes());
+  const handleReset = async () => {
+    const freshVotes = await resetVotes();
+    setVotes({ ...freshVotes });
     setConfirmReset(false);
   };
 
@@ -149,7 +173,9 @@ export function AdminPanel({ onLogout }: Props) {
             <StatCard
               icon={<Crown className="h-6 w-6" />}
               label="Current Leader"
-              value={leaderVotes > 0 && !isTie ? leader.name.split(" ")[0] : "—"}
+              value={
+                leaderVotes > 0 && !isTie ? leader.name.split(" ")[0] : "—"
+              }
               sub={leaderVotes > 0 ? `${leaderVotes} votes` : "No votes yet"}
               accent="from-emerald-500/20 to-emerald-700/10"
             />
@@ -158,7 +184,9 @@ export function AdminPanel({ onLogout }: Props) {
           {/* results table */}
           <div className="mt-8 overflow-hidden rounded-2xl border border-gold/15 bg-white/[0.03]">
             <div className="flex items-center justify-between border-b border-gold/15 bg-white/[0.04] px-6 py-4">
-              <h3 className="font-serif text-xl font-bold text-cream">Vote Tally</h3>
+              <h3 className="font-serif text-xl font-bold text-cream">
+                Vote Tally
+              </h3>
               <Trophy className="h-5 w-5 text-gold" />
             </div>
             <div className="divide-y divide-white/5">
@@ -166,7 +194,8 @@ export function AdminPanel({ onLogout }: Props) {
                 const count = votes[c.id] ?? 0;
                 const pct = total > 0 ? (count / total) * 100 : 0;
                 const barPct = (count / max) * 100;
-                const isLeader = leaderVotes > 0 && count === leaderVotes && !isTie;
+                const isLeader =
+                  leaderVotes > 0 && count === leaderVotes && !isTie;
                 return (
                   <motion.div
                     key={c.id}
@@ -181,7 +210,9 @@ export function AdminPanel({ onLogout }: Props) {
                     <Emblem emblem={c.emblem} className="h-11 w-11" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="truncate font-semibold text-cream">{c.name}</p>
+                        <p className="truncate font-semibold text-cream">
+                          {c.name}
+                        </p>
                         {isLeader && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
                             <Crown className="h-3 w-3" /> Lead
@@ -192,7 +223,9 @@ export function AdminPanel({ onLogout }: Props) {
                       <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/5">
                         <motion.div
                           className="h-full rounded-full"
-                          style={{ background: `linear-gradient(90deg, ${c.accent}, ${c.accent}99)` }}
+                          style={{
+                            background: `linear-gradient(90deg, ${c.accent}, ${c.accent}99)`,
+                          }}
                           initial={{ width: 0 }}
                           animate={{ width: `${barPct}%` }}
                           transition={{ duration: 0.5 }}
@@ -212,7 +245,8 @@ export function AdminPanel({ onLogout }: Props) {
           </div>
 
           <p className="mt-6 text-center text-xs text-cream/30">
-            Results are visible only in this control room. The voter panel never displays vote counts.
+            Results are visible only in this control room. The voter panel never
+            displays vote counts.
           </p>
         </main>
       </div>
@@ -226,9 +260,12 @@ export function AdminPanel({ onLogout }: Props) {
             className="w-full max-w-sm rounded-3xl border border-red-400/30 bg-ink p-8 text-center shadow-2xl"
           >
             <RotateCcw className="mx-auto h-10 w-10 text-red-400" />
-            <h3 className="mt-4 font-serif text-2xl font-bold text-cream">Reset All Votes?</h3>
+            <h3 className="mt-4 font-serif text-2xl font-bold text-cream">
+              Reset All Votes?
+            </h3>
             <p className="mt-2 text-sm text-cream/60">
-              This will permanently clear every vote recorded. This action cannot be undone.
+              This will permanently clear every vote recorded. This action
+              cannot be undone.
             </p>
             <div className="mt-6 flex gap-3">
               <button
@@ -265,10 +302,14 @@ function StatCard({
   accent: string;
 }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${accent} p-6`}>
+    <div
+      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${accent} p-6`}
+    >
       <div className="flex items-center gap-3 text-cream/70">
         {icon}
-        <span className="text-xs font-medium uppercase tracking-[0.2em]">{label}</span>
+        <span className="text-xs font-medium uppercase tracking-[0.2em]">
+          {label}
+        </span>
       </div>
       <p className="mt-3 font-serif text-4xl font-bold text-cream">{value}</p>
       {sub && <p className="mt-1 text-sm text-cream/50">{sub}</p>}

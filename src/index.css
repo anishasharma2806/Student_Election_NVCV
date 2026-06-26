@@ -10,7 +10,9 @@
   --color-cream: #f7f3ea;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   min-height: 100%;
 }
 
@@ -21,15 +23,42 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+body.flash-active::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle at center,
+    rgba(34, 197, 94, 0.55),
+    rgba(6, 21, 43, 0.92)
+  );
+  pointer-events: none;
+  z-index: 100;
+  animation: greenBlink 1.6s ease-in-out;
+}
+
 @keyframes greenBlink {
-  0%, 100% { opacity: 0; }
-  20%, 60% { opacity: 1; }
-  40%, 80% { opacity: 0.15; }
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  60% {
+    opacity: 1;
+  }
+  40%,
+  80% {
+    opacity: 0.15;
+  }
 }
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .gold-text {
@@ -48,5 +77,10 @@ body {
 }
 
 /* hide scrollbar for clean look on table */
-.no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
