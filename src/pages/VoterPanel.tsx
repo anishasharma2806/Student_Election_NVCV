@@ -227,9 +227,6 @@ function CandidateRow({ candidate, index, locked, onVote }: any) {
           </div>
         </div>
         <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-gray-200 pt-2.5">
-          <p className="inline-block rounded-full bg-gray-200 px-3 py-1 text-xs font-bold tracking-wide text-gray-700">
-            {candidate.position}
-          </p>
           <VoteButton locked={locked} onClick={onVote} full />
         </div>
       </div>
@@ -240,14 +237,6 @@ function CandidateRow({ candidate, index, locked, onVote }: any) {
         <p className="whitespace-nowrap font-serif text-2xl font-bold leading-tight text-black lg:text-3xl">
           {candidate.name}
         </p>
-        <div className="mt-1 flex items-center gap-2">
-          <span className="text-sm font-bold text-gray-500">
-            {candidate.classInfo}
-          </span>
-          <span className="inline-block rounded-full bg-gray-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest text-gray-700">
-            {candidate.position}
-          </span>
-        </div>
       </div>
       <div className="hidden md:flex md:justify-center">
         <img

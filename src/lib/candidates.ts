@@ -5,81 +5,90 @@ export type Candidate = {
   photo: string;
   emblem: EmblemKey;
   accent: string;
+  gender: "M" | "F";
 };
 
 export type EmblemKey =
-  | "eagle"
-  | "lotus"
-  | "lion"
-  | "sun"
-  | "star"
-  | "peacock"
-  | "shield"
-  | "dove";
+  | "book"
+  | "clock"
+  | "key"
+  | "om"
+  | "pen"
+  | "pencil"
+  | "scale"
+  | "sun";
 
 export const CANDIDATES: Candidate[] = [
   {
-    id: "c1",
+    id: "student1",
     serial: 1,
-    name: "Aarav Singh Rathod",
-    photo: "/candidates/c1.jpg",
-    emblem: "eagle",
+    name: "Aarushi Chandak",
+    photo: "/candidates/student1.png",
+    emblem: "key",
     accent: "#d4af37",
+    gender: "F",
   },
   {
-    id: "c2",
+    id: "student2",
     serial: 2,
-    name: "Priya Nair",
-    photo: "/candidates/c2.jpg",
-    emblem: "lotus",
+    name: "Ananya Sharma",
+    photo: "/candidates/student2.png",
+    emblem: "scale",
     accent: "#e879a6",
+    gender: "F",
   },
   {
-    id: "c3",
+    id: "student3",
     serial: 3,
-    name: "Rohan Deshmukh",
-    photo: "/candidates/c3.jpg",
-    emblem: "lion",
+    name: "Siddhi Vyas",
+    photo: "/candidates/student3.png",
+    emblem: "om",
     accent: "#f0a23b",
+    gender: "F",
   },
   {
-    id: "c4",
+    id: "student4",
     serial: 4,
-    name: "Ananya Iyer",
-    photo: "/candidates/c4.jpg",
-    emblem: "sun",
+    name: "Siya Didwania",
+    photo: "/candidates/student4.png",
+    emblem: "pencil",
     accent: "#ff8c42",
+    gender: "F",
   },
   {
-    id: "c5",
+    id: "student5",
     serial: 5,
-    name: "Kabir Singh Rathod",
-    photo: "/candidates/c5.jpg",
-    emblem: "star",
+    name: "Ajit Jadhao",
+    photo: "/candidates/student5.png",
+    emblem: "clock",
     accent: "#f5d442",
+    gender: "M",
   },
   {
-    id: "c6",
+    id: "student6",
     serial: 6,
-    name: "Diya Joshi",
-    photo: "/candidates/c6.jpg",
-    emblem: "peacock",
+    name: "Kamal Sanghani",
+    photo: "/candidates/student6.jpg",
+    emblem: "book",
     accent: "#2dd4bf",
+    gender: "M",
   },
   {
-    id: "c7",
+    id: "student7",
     serial: 7,
-    name: "Arjun Singh Chauhan",
-    photo: "/candidates/c7.jpg",
-    emblem: "shield",
+    name: "Laksh Moona",
+    photo: "/candidates/student7.png",
+    emblem: "pen",
     accent: "#5b8def",
+    gender: "M",
   },
   {
-    id: "c8",
+    id: "student8",
     serial: 8,
-    name: "Sara Singh Rajput",
-    photo: "/candidates/c8.jpg",
-    emblem: "dove",
+    name: "Vedant Wankhade",
+    photo: "/candidates/student8.png",
+    emblem: "sun",
     accent: "#8B5CF6",
+    gender: "M",
   },
 ];

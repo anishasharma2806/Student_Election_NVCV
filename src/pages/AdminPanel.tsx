@@ -88,15 +88,33 @@ export function AdminPanel({ onLogout }: Props) {
     );
   }
 
-  const total = totalVotes(votes);
   const max = Math.max(1, ...CANDIDATES.map((c) => votes[c.id] ?? 0));
-  const leader = [...CANDIDATES].sort(
+
+  const total = totalVotes(votes);
+
+  // Calculate Girl Leader & Totals
+  const girls = CANDIDATES.filter((c) => c.gender === "F");
+  const totalGirlVotes = girls.reduce((sum, c) => sum + (votes[c.id] ?? 0), 0);
+  const maxGirlVotes = Math.max(1, ...girls.map((c) => votes[c.id] ?? 0));
+  const girlLeader = [...girls].sort(
     (a, b) => (votes[b.id] ?? 0) - (votes[a.id] ?? 0),
   )[0];
-  const leaderVotes = votes[leader.id] ?? 0;
-  const isTie =
-    CANDIDATES.filter((c) => (votes[c.id] ?? 0) === leaderVotes).length > 1 &&
-    leaderVotes > 0;
+  const girlLeaderVotes = votes[girlLeader.id] ?? 0;
+  const isGirlTie =
+    girls.filter((c) => (votes[c.id] ?? 0) === girlLeaderVotes).length > 1 &&
+    girlLeaderVotes > 0;
+
+  // Calculate Boy Leader & Totals
+  const boys = CANDIDATES.filter((c) => c.gender === "M");
+  const totalBoyVotes = boys.reduce((sum, c) => sum + (votes[c.id] ?? 0), 0);
+  const maxBoyVotes = Math.max(1, ...boys.map((c) => votes[c.id] ?? 0));
+  const boyLeader = [...boys].sort(
+    (a, b) => (votes[b.id] ?? 0) - (votes[a.id] ?? 0),
+  )[0];
+  const boyLeaderVotes = votes[boyLeader.id] ?? 0;
+  const isBoyTie =
+    boys.filter((c) => (votes[c.id] ?? 0) === boyLeaderVotes).length > 1 &&
+    boyLeaderVotes > 0;
 
   const handleLogout = () => {
     logout();
@@ -142,7 +160,7 @@ export function AdminPanel({ onLogout }: Props) {
           </div>
 
           {/* stat cards */}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
               icon={<Users className="h-6 w-6" />}
               label="Total Votes Cast"
@@ -159,13 +177,39 @@ export function AdminPanel({ onLogout }: Props) {
             />
             <StatCard
               icon={<Crown className="h-6 w-6" />}
-              label="Current Leader"
+              label="Leading Girl"
               value={
-                leaderVotes > 0 && !isTie ? leader.name.split(" ")[0] : "—"
+                girlLeaderVotes > 0 && !isGirlTie
+                  ? girlLeader.name.split(" ")[0]
+                  : "—"
               }
-              sub={leaderVotes > 0 ? `${leaderVotes} votes` : "No votes yet"}
-              bgClass="bg-emerald-50 border-emerald-100 text-emerald-900"
-              iconClass="text-emerald-600"
+              sub={
+                girlLeaderVotes > 0
+                  ? isGirlTie
+                    ? "Tied"
+                    : `${girlLeaderVotes} votes`
+                  : "No votes yet"
+              }
+              bgClass="bg-pink-50 border-pink-100 text-pink-900"
+              iconClass="text-pink-500"
+            />
+            <StatCard
+              icon={<Crown className="h-6 w-6" />}
+              label="Leading Boy"
+              value={
+                boyLeaderVotes > 0 && !isBoyTie
+                  ? boyLeader.name.split(" ")[0]
+                  : "—"
+              }
+              sub={
+                boyLeaderVotes > 0
+                  ? isBoyTie
+                    ? "Tied"
+                    : `${boyLeaderVotes} votes`
+                  : "No votes yet"
+              }
+              bgClass="bg-blue-50 border-blue-100 text-blue-900"
+              iconClass="text-blue-500"
             />
           </div>
 
@@ -178,14 +222,33 @@ export function AdminPanel({ onLogout }: Props) {
               <Trophy className="h-6 w-6 text-amber-500" />
             </div>
 
-            {/* space-y-4 creates the vertical gap between the candidates */}
             <div className="space-y-4">
               {CANDIDATES.map((c, i) => {
                 const count = votes[c.id] ?? 0;
-                const pct = total > 0 ? (count / total) * 100 : 0;
-                const barPct = (count / max) * 100;
-                const isLeader =
-                  leaderVotes > 0 && count === leaderVotes && !isTie;
+
+                // 1. Grab the correct totals and maxes based on the candidate's gender
+                const categoryTotal =
+                  c.gender === "M" ? totalBoyVotes : totalGirlVotes;
+                const categoryMax =
+                  c.gender === "M" ? maxBoyVotes : maxGirlVotes;
+
+                // 2. Calculate percentages using the gender-specific numbers
+                const pct =
+                  categoryTotal > 0 ? (count / categoryTotal) * 100 : 0;
+                const barPct = (count / categoryMax) * 100;
+
+                // Determine if this candidate is leading their respective category
+                const isBoyLeader =
+                  c.gender === "M" &&
+                  boyLeaderVotes > 0 &&
+                  count === boyLeaderVotes &&
+                  !isBoyTie;
+                const isGirlLeader =
+                  c.gender === "F" &&
+                  girlLeaderVotes > 0 &&
+                  count === girlLeaderVotes &&
+                  !isGirlTie;
+                const isLeader = isBoyLeader || isGirlLeader;
 
                 return (
                   <motion.div
@@ -193,7 +256,6 @@ export function AdminPanel({ onLogout }: Props) {
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.04 }}
-                    // Changed to individual rounded cards with shadows
                     className="grid grid-cols-[40px_56px_1fr_auto] items-center gap-4 rounded-2xl border border-gray-200 bg-white px-4 py-5 shadow-sm transition hover:shadow-md sm:px-6"
                   >
                     <span className="font-serif text-lg font-bold text-gray-500">
