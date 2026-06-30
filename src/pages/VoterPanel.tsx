@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Vote } from "lucide-react";
+import { Vote, Lock } from "lucide-react";
 import { CANDIDATES, type Candidate } from "../lib/candidates";
 import { castVote } from "../lib/store";
 import { playVoteSound, primeAudio } from "../lib/sound";
@@ -9,27 +9,53 @@ import { Emblem } from "../components/Emblem";
 import { VoteSuccessOverlay } from "../components/VoteSuccessOverlay";
 
 const LOCK_SECONDS = 10;
+// Read password from environment variables, fallback to a default if missing
+const BOOTH_PASSWORD = import.meta.env.VITE_BOOTH_PASSWORD || "admin123";
 
 export function VoterPanel() {
+  // --- Auth State ---
+  const [isUnlocked, setIsUnlocked] = useState(false);
+  const [passInput, setPassInput] = useState("");
+  const [authError, setAuthError] = useState(false);
+
+  // --- Voting State ---
   const [confirming, setConfirming] = useState<Candidate | null>(null);
   const [success, setSuccess] = useState<Candidate | null>(null);
   const [locked, setLocked] = useState(false);
   const [countdown, setCountdown] = useState(LOCK_SECONDS);
 
-  console.log("Current Locked Status:", locked, "Countdown:", countdown);
+  // 1. Check if device was already unlocked today
+  useEffect(() => {
+    const today = new Date().toDateString();
+    const savedDate = localStorage.getItem("booth_unlocked_date");
+    if (savedDate === today) {
+      setIsUnlocked(true);
+    }
+  }, []);
+
+  const handleUnlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passInput === BOOTH_PASSWORD) {
+      const today = new Date().toDateString();
+      localStorage.setItem("booth_unlocked_date", today);
+      setIsUnlocked(true);
+      setAuthError(false);
+    } else {
+      setAuthError(true);
+      setPassInput("");
+    }
+  };
 
   useEffect(() => {
-    primeAudio();
-  }, []);
+    if (isUnlocked) primeAudio();
+  }, [isUnlocked]);
 
   useEffect(() => {
     if (!locked) return;
-
     const timer = setInterval(() => {
       setCountdown((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          // FORCE state update
           setLocked(false);
           setSuccess(null);
           return LOCK_SECONDS;
@@ -37,44 +63,83 @@ export function VoterPanel() {
         return prev - 1;
       });
     }, 1000);
-
     return () => clearInterval(timer);
   }, [locked]);
 
   const handleConfirm = () => {
     if (!confirming || locked) return;
-
     const c = confirming;
-
-    // 1. Fire non-React side effects first
     playVoteSound();
     document.body.classList.add("flash-active");
     setTimeout(() => document.body.classList.remove("flash-active"), 1600);
     if (typeof navigator !== "undefined" && "vibrate" in navigator) {
       navigator.vibrate([200]);
     }
-
-    // 2. Perform the server call
     castVote(c.id);
-
-    // 3. Update React state in one go
     setSuccess(c);
     setConfirming(null);
     setLocked(true);
   };
+
   const rows = useMemo(() => CANDIDATES, []);
 
-  return (
-    <div className="min-h-screen bg-[#07152b]">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-32 top-20 h-96 w-96 rounded-full bg-gold/5 blur-3xl" />
-        <div className="absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-indigo-500/5 blur-3xl" />
-      </div>
+  // --- RENDERING LOGIN SCREEN ---
+  if (!isUnlocked) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-4">
+        <div className="w-full max-w-md rounded-3xl border border-gray-200 bg-white p-8 shadow-xl">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-50">
+            <Lock className="h-8 w-8 text-indigo-600" />
+          </div>
+          <h2 className="text-center font-serif text-3xl font-bold text-gray-900">
+            Device Lock
+          </h2>
+          <p className="mt-2 text-center text-sm font-medium text-gray-500">
+            Enter the daily master password to unlock this voting booth.
+          </p>
 
+          <form onSubmit={handleUnlock} className="mt-8 space-y-6">
+            <div>
+              <input
+                type="password"
+                value={passInput}
+                onChange={(e) => {
+                  setPassInput(e.target.value);
+                  setAuthError(false);
+                }}
+                placeholder="Enter password..."
+                className={`w-full rounded-xl border-2 px-4 py-4 text-center text-xl tracking-widest outline-none transition focus:border-indigo-600 ${
+                  authError
+                    ? "border-red-400 bg-red-50 text-red-900"
+                    : "border-gray-200 bg-gray-50"
+                }`}
+                autoFocus
+              />
+              {authError && (
+                <p className="mt-2 text-center text-sm font-bold text-red-500">
+                  Incorrect password
+                </p>
+              )}
+            </div>
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-indigo-600 py-4 text-lg font-bold text-white shadow-md transition hover:bg-indigo-700 active:scale-95"
+            >
+              Unlock Device
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
+  // --- RENDERING VOTER PANEL ---
+  return (
+    <div className="min-h-screen bg-white text-black">
       <div className="relative">
         <SchoolHeader variant="voter" compact />
-        <main className="mx-auto max-w-6xl px-3 pb-4 sm:px-6">
-          <div className="mt-2 space-y-2 md:mt-2.5 md:space-y-2.5">
+        <main className="mx-auto max-w-6xl px-3 pb-6 sm:px-6">
+          <div className="mt-4 space-y-4 md:mt-5 md:space-y-5 lg:space-y-6">
             {rows.map((c, i) => (
               <CandidateRow
                 key={c.id}
@@ -89,19 +154,19 @@ export function VoterPanel() {
       </div>
 
       {confirming && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 px-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 px-6 backdrop-blur-sm">
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-sm rounded-3xl border border-gold/30 bg-ink p-8 text-center shadow-2xl"
+            className="w-full max-w-sm rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-2xl"
           >
-            <p className="text-xs uppercase tracking-[0.3em] text-gold/70">
+            <p className="text-xs uppercase tracking-[0.3em] text-gray-500 font-bold">
               Confirm Your Vote
             </p>
             <div className="mt-5 flex items-center justify-center gap-4">
-              <Emblem emblem={confirming.emblem} className="h-14 w-14" />
+              <Emblem emblem={confirming.emblem} className="h-16 w-16" />
               <div className="text-left">
-                <p className="whitespace-nowrap font-serif text-2xl font-bold text-cream">
+                <p className="whitespace-nowrap font-serif text-3xl font-bold text-black">
                   {confirming.name}
                 </p>
               </div>
@@ -109,13 +174,13 @@ export function VoterPanel() {
             <div className="mt-7 flex gap-3">
               <button
                 onClick={() => setConfirming(null)}
-                className="flex-1 rounded-xl border border-white/15 px-4 py-3 text-sm text-cream/80"
+                className="flex-1 rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-100"
               >
                 Cancel
               </button>
               <button
                 onClick={handleConfirm}
-                className="flex-1 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white"
+                className="flex-1 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-lg hover:bg-emerald-500"
               >
                 Confirm Vote
               </button>
@@ -123,129 +188,92 @@ export function VoterPanel() {
           </motion.div>
         </div>
       )}
-
       <VoteSuccessOverlay candidate={success} countdown={countdown} />
     </div>
   );
 }
 
-function CandidateRow({
-  candidate,
-  index,
-  locked,
-  onVote,
-}: {
-  candidate: Candidate;
-  index: number;
-  locked: boolean;
-  onVote: () => void;
-}) {
+// ... (Keep your CandidateRow and VoteButton functions exactly as they are here)
+function CandidateRow({ candidate, index, locked, onVote }: any) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: Math.min(index * 0.03, 0.2) }}
-      className="rounded-xl border border-gold/15 bg-white/[0.03] px-3 py-2 transition hover:border-gold/30 hover:bg-white/[0.05] sm:px-4 md:grid md:grid-cols-[44px_56px_minmax(0,1.4fr)_56px_minmax(0,1fr)] md:items-center md:gap-3 md:px-4 md:py-2 lg:gap-5"
+      className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 shadow-sm transition hover:shadow-md md:grid md:grid-cols-[56px_minmax(0,1fr)_72px_64px_auto] md:items-center md:gap-4 md:px-5 lg:gap-6"
     >
-      {/* ---- Mobile layout: compact stacked ---- */}
       <div className="md:hidden">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/30 bg-ink-soft font-serif text-base font-bold text-gold">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 bg-white font-serif text-base font-bold text-gray-800">
             {candidate.serial}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="whitespace-nowrap font-serif text-xl font-bold leading-tight text-black">
+              {candidate.name}
+            </p>
+            <p className="text-xs font-bold text-gray-500">
+              {candidate.classInfo}
+            </p>
           </div>
           <div className="relative shrink-0">
             <img
               src={candidate.photo}
               alt={candidate.name}
-              className="h-12 w-12 rounded-xl object-cover ring-2 ring-gold/25"
-            />
-            <span
-              className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-[#07152b]"
-              style={{ background: candidate.accent }}
+              className="h-14 w-14 rounded-xl object-cover ring-2 ring-gray-200 shadow-sm"
             />
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="whitespace-nowrap font-serif text-base font-semibold leading-tight text-cream">
-              {candidate.name}
-            </p>
-            <p className="text-[10px] text-cream/50">{candidate.classInfo}</p>
-          </div>
-          <div className="shrink-0 rounded-lg bg-white/[0.04] p-1 ring-1 ring-white/10">
-            <Emblem emblem={candidate.emblem} className="h-8 w-8" />
+          <div className="shrink-0 rounded-xl bg-white p-1 ring-1 ring-gray-200 shadow-sm">
+            <Emblem emblem={candidate.emblem} className="h-10 w-10" />
           </div>
         </div>
-        <div className="mt-1.5 flex items-center justify-between gap-3">
-          <p className="inline-block rounded-full bg-gold/10 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-gold/90">
+        <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-gray-200 pt-2.5">
+          <p className="inline-block rounded-full bg-gray-200 px-3 py-1 text-xs font-bold tracking-wide text-gray-700">
             {candidate.position}
           </p>
           <VoteButton locked={locked} onClick={onVote} full />
         </div>
       </div>
-
-      {/* ---- Tablet / Desktop: 5 columns, compact ---- */}
-      <div className="hidden md:flex md:h-9 md:w-9 md:items-center md:justify-center md:rounded-full md:border md:border-gold/30 md:bg-ink-soft md:font-serif md:text-base md:font-bold md:text-gold">
+      <div className="hidden md:flex md:h-12 md:w-12 md:items-center md:justify-center md:rounded-full md:border-2 md:border-gray-300 md:bg-white md:font-serif md:text-xl md:font-bold md:text-gray-800">
         {candidate.serial}
       </div>
-
-      <div className="hidden md:flex md:justify-center">
-        <div className="relative">
-          <img
-            src={candidate.photo}
-            alt={candidate.name}
-            className="h-12 w-12 rounded-xl object-cover ring-2 ring-gold/25 lg:h-14 lg:w-14"
-          />
-          <span
-            className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full ring-2 ring-[#07152b]"
-            style={{ background: candidate.accent }}
-          />
-        </div>
-      </div>
-
       <div className="hidden md:block">
-        <p className="whitespace-nowrap font-serif text-lg font-semibold leading-tight text-cream lg:text-xl">
+        <p className="whitespace-nowrap font-serif text-2xl font-bold leading-tight text-black lg:text-3xl">
           {candidate.name}
         </p>
-        <div className="mt-0.5 flex items-center gap-2">
-          <span className="text-[11px] text-cream/50">
+        <div className="mt-1 flex items-center gap-2">
+          <span className="text-sm font-bold text-gray-500">
             {candidate.classInfo}
           </span>
-          <span className="inline-block rounded-full bg-gold/10 px-2 py-0.5 text-[10px] font-medium tracking-wide text-gold/90">
+          <span className="inline-block rounded-full bg-gray-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-widest text-gray-700">
             {candidate.position}
           </span>
         </div>
       </div>
-
       <div className="hidden md:flex md:justify-center">
-        <div className="rounded-lg bg-white/[0.04] p-1 ring-1 ring-white/10">
-          <Emblem
-            emblem={candidate.emblem}
-            className="h-10 w-10 lg:h-12 lg:w-12"
-          />
+        <img
+          src={candidate.photo}
+          alt={candidate.name}
+          className="h-16 w-16 rounded-xl object-cover ring-2 ring-gray-200 shadow-sm lg:h-18 lg:w-18"
+        />
+      </div>
+      <div className="hidden md:flex md:justify-center">
+        <div className="rounded-xl bg-white p-1.5 ring-1 ring-gray-200 shadow-sm">
+          <Emblem emblem={candidate.emblem} className="h-12 w-12" />
         </div>
       </div>
-
-      <div className="hidden md:flex md:justify-center">
+      <div className="hidden md:flex md:justify-end pr-1">
         <VoteButton locked={locked} onClick={onVote} />
       </div>
     </motion.div>
   );
 }
 
-function VoteButton({
-  locked,
-  onClick,
-  full = false,
-}: {
-  locked: boolean;
-  onClick: () => void;
-  full?: boolean;
-}) {
+function VoteButton({ locked, onClick, full = false }: any) {
   return (
     <button
       onClick={onClick}
       disabled={locked}
-      aria-label="Cast vote"
-      className={`${full ? "w-auto px-6" : "px-5 lg:px-7"} group relative inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-700 py-2.5 text-sm font-bold uppercase tracking-[0.15em] text-white shadow-lg shadow-indigo-900/40 ring-1 ring-white/10 transition-all duration-200 hover:from-indigo-400 hover:to-indigo-600 hover:shadow-indigo-700/50 active:scale-95 disabled:cursor-not-allowed disabled:from-slate-600 disabled:to-slate-700 disabled:opacity-50 disabled:shadow-none lg:py-3 lg:text-base`}
+      className={`${full ? "w-auto px-6" : "px-6 lg:px-8"} group relative inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-indigo-600 to-indigo-800 py-3 text-sm font-bold uppercase tracking-[0.15em] text-white shadow-md transition-all hover:from-indigo-500 hover:to-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-400 disabled:opacity-70 lg:text-base`}
     >
       <Vote className="h-4 w-4 lg:h-5 lg:w-5" />
       {locked ? "Locked" : "Vote"}

@@ -29,32 +29,22 @@ export function AdminPanel({ onLogout }: Props) {
   const [lastSync, setLastSync] = useState<Date>(new Date());
   const [verifying, setVerifying] = useState(true);
 
-  // Vote sync
   useEffect(() => {
     const unsub = subscribe(() => {
-      // 1. Fetch the absolute latest clean dictionary from store
       const freshVotes = getVotes();
-
-      // 2. Force update state with a fresh object
       setVotes({ ...freshVotes });
-
-      // 3. Reset the timer
       setLastSync(new Date());
     });
     return unsub;
   }, []);
 
-  // Verify session with server on mount, then periodically
   useEffect(() => {
     let cancelled = false;
     const doVerify = async () => {
       const valid = await verifySession();
       if (cancelled) return;
-      if (!valid) {
-        onLogout();
-      } else {
-        setVerifying(false);
-      }
+      if (!valid) onLogout();
+      else setVerifying(false);
     };
     doVerify();
     const verifyInterval = setInterval(doVerify, 30000);
@@ -64,7 +54,6 @@ export function AdminPanel({ onLogout }: Props) {
     };
   }, [onLogout]);
 
-  // Session activity tracking (refresh local timestamp)
   useEffect(() => {
     let lastTouch = 0;
     const onActivity = () => {
@@ -88,10 +77,10 @@ export function AdminPanel({ onLogout }: Props) {
 
   if (verifying) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#07152b]">
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
         <div className="flex flex-col items-center gap-4">
-          <Loader2 className="h-10 w-10 animate-spin text-gold" />
-          <p className="text-sm uppercase tracking-[0.2em] text-cream/50">
+          <Loader2 className="h-10 w-10 animate-spin text-indigo-600" />
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-gray-500">
             Verifying session…
           </p>
         </div>
@@ -121,35 +110,31 @@ export function AdminPanel({ onLogout }: Props) {
   };
 
   return (
-    <div className="min-h-screen bg-[#07152b]">
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-32 top-20 h-96 w-96 rounded-full bg-gold/5 blur-3xl" />
-      </div>
+    <div className="min-h-screen bg-gray-50 text-gray-900">
       <div className="relative">
         <SchoolHeader variant="admin" />
-
         <main className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
           {/* toolbar */}
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-emerald-400">
+          <div className="mb-8 mt-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-emerald-600">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600" />
               </span>
-              <span className="text-xs font-medium uppercase tracking-[0.2em] text-emerald-300/80">
+              <span className="text-xs font-bold uppercase tracking-[0.2em]">
                 Live · updated {lastSync.toLocaleTimeString()}
               </span>
             </div>
             <div className="flex gap-3">
               <button
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-cream/80 transition hover:bg-white/5"
+                className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-bold text-gray-700 shadow-sm transition hover:bg-gray-50"
               >
                 <RotateCcw className="h-4 w-4" /> Reset
               </button>
               <button
                 onClick={handleLogout}
-                className="inline-flex items-center gap-2 rounded-xl border border-red-400/30 px-4 py-2.5 text-sm font-medium text-red-300 transition hover:bg-red-500/10"
+                className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-600 shadow-sm transition hover:bg-red-100 hover:text-red-700"
               >
                 <LogOut className="h-4 w-4" /> Logout
               </button>
@@ -162,13 +147,15 @@ export function AdminPanel({ onLogout }: Props) {
               icon={<Users className="h-6 w-6" />}
               label="Total Votes Cast"
               value={total}
-              accent="from-indigo-500/20 to-indigo-700/10"
+              bgClass="bg-indigo-50 border-indigo-100 text-indigo-900"
+              iconClass="text-indigo-600"
             />
             <StatCard
               icon={<BarChart3 className="h-6 w-6" />}
               label="Candidates"
               value={CANDIDATES.length}
-              accent="from-gold/20 to-amber-700/10"
+              bgClass="bg-amber-50 border-amber-100 text-amber-900"
+              iconClass="text-amber-600"
             />
             <StatCard
               icon={<Crown className="h-6 w-6" />}
@@ -177,50 +164,60 @@ export function AdminPanel({ onLogout }: Props) {
                 leaderVotes > 0 && !isTie ? leader.name.split(" ")[0] : "—"
               }
               sub={leaderVotes > 0 ? `${leaderVotes} votes` : "No votes yet"}
-              accent="from-emerald-500/20 to-emerald-700/10"
+              bgClass="bg-emerald-50 border-emerald-100 text-emerald-900"
+              iconClass="text-emerald-600"
             />
           </div>
 
-          {/* results table */}
-          <div className="mt-8 overflow-hidden rounded-2xl border border-gold/15 bg-white/[0.03]">
-            <div className="flex items-center justify-between border-b border-gold/15 bg-white/[0.04] px-6 py-4">
-              <h3 className="font-serif text-xl font-bold text-cream">
+          {/* results list */}
+          <div className="mt-8">
+            <div className="mb-5 flex items-center justify-between px-2">
+              <h3 className="font-serif text-2xl font-bold text-gray-900">
                 Vote Tally
               </h3>
-              <Trophy className="h-5 w-5 text-gold" />
+              <Trophy className="h-6 w-6 text-amber-500" />
             </div>
-            <div className="divide-y divide-white/5">
+
+            {/* space-y-4 creates the vertical gap between the candidates */}
+            <div className="space-y-4">
               {CANDIDATES.map((c, i) => {
                 const count = votes[c.id] ?? 0;
                 const pct = total > 0 ? (count / total) * 100 : 0;
                 const barPct = (count / max) * 100;
                 const isLeader =
                   leaderVotes > 0 && count === leaderVotes && !isTie;
+
                 return (
                   <motion.div
                     key={c.id}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.04 }}
-                    className="grid grid-cols-[40px_56px_1fr_auto] items-center gap-4 px-4 py-4 sm:px-6"
+                    // Changed to individual rounded cards with shadows
+                    className="grid grid-cols-[40px_56px_1fr_auto] items-center gap-4 rounded-2xl border border-gray-200 bg-white px-4 py-5 shadow-sm transition hover:shadow-md sm:px-6"
                   >
-                    <span className="font-serif text-lg font-bold text-gold/70">
+                    <span className="font-serif text-lg font-bold text-gray-500">
                       {c.serial}
                     </span>
-                    <Emblem emblem={c.emblem} className="h-11 w-11" />
+
+                    <Emblem
+                      emblem={c.emblem}
+                      className="h-12 w-12 rounded-lg bg-gray-50 p-1 ring-1 ring-gray-200"
+                    />
+
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="truncate font-semibold text-cream">
+                        <p className="truncate font-serif text-xl font-bold text-gray-900">
                           {c.name}
                         </p>
                         {isLeader && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-emerald-700">
                             <Crown className="h-3 w-3" /> Lead
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-cream/40">{c.position}</p>
-                      <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/5">
+
+                      <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
                         <motion.div
                           className="h-full rounded-full"
                           style={{
@@ -232,11 +229,14 @@ export function AdminPanel({ onLogout }: Props) {
                         />
                       </div>
                     </div>
+
                     <div className="text-right">
-                      <p className="font-serif text-3xl font-bold tabular-nums text-cream">
+                      <p className="font-serif text-4xl font-bold tabular-nums text-gray-900">
                         {count}
                       </p>
-                      <p className="text-xs text-cream/40">{pct.toFixed(1)}%</p>
+                      <p className="text-sm font-bold text-gray-500">
+                        {pct.toFixed(1)}%
+                      </p>
                     </div>
                   </motion.div>
                 );
@@ -244,39 +244,40 @@ export function AdminPanel({ onLogout }: Props) {
             </div>
           </div>
 
-          <p className="mt-6 text-center text-xs text-cream/30">
+          <p className="mt-8 text-center text-sm font-medium text-gray-400">
             Results are visible only in this control room. The voter panel never
             displays vote counts.
           </p>
         </main>
       </div>
 
-      {/* reset confirm */}
       {confirmReset && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 px-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 px-6 backdrop-blur-sm">
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-sm rounded-3xl border border-red-400/30 bg-ink p-8 text-center shadow-2xl"
+            className="w-full max-w-sm rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-2xl"
           >
-            <RotateCcw className="mx-auto h-10 w-10 text-red-400" />
-            <h3 className="mt-4 font-serif text-2xl font-bold text-cream">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+              <RotateCcw className="h-8 w-8 text-red-600" />
+            </div>
+            <h3 className="mt-5 font-serif text-2xl font-bold text-gray-900">
               Reset All Votes?
             </h3>
-            <p className="mt-2 text-sm text-cream/60">
+            <p className="mt-2 text-sm text-gray-600">
               This will permanently clear every vote recorded. This action
               cannot be undone.
             </p>
-            <div className="mt-6 flex gap-3">
+            <div className="mt-8 flex gap-3">
               <button
                 onClick={() => setConfirmReset(false)}
-                className="flex-1 rounded-xl border border-white/15 px-4 py-3 text-sm font-medium text-cream/80 transition hover:bg-white/5"
+                className="flex-1 rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-gray-100"
               >
                 Cancel
               </button>
               <button
                 onClick={handleReset}
-                className="flex-1 rounded-xl bg-gradient-to-b from-red-500 to-red-700 px-4 py-3 text-sm font-bold text-white transition hover:from-red-400 hover:to-red-600"
+                className="flex-1 rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white shadow-md transition hover:bg-red-700"
               >
                 Reset Everything
               </button>
@@ -288,31 +289,19 @@ export function AdminPanel({ onLogout }: Props) {
   );
 }
 
-function StatCard({
-  icon,
-  label,
-  value,
-  sub,
-  accent,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string | number;
-  sub?: string;
-  accent: string;
-}) {
+function StatCard({ icon, label, value, sub, bgClass, iconClass }: any) {
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${accent} p-6`}
+      className={`relative overflow-hidden rounded-2xl border p-6 ${bgClass}`}
     >
-      <div className="flex items-center gap-3 text-cream/70">
+      <div className={`flex items-center gap-3 ${iconClass}`}>
         {icon}
-        <span className="text-xs font-medium uppercase tracking-[0.2em]">
+        <span className="text-xs font-bold uppercase tracking-[0.2em]">
           {label}
         </span>
       </div>
-      <p className="mt-3 font-serif text-4xl font-bold text-cream">{value}</p>
-      {sub && <p className="mt-1 text-sm text-cream/50">{sub}</p>}
+      <p className="mt-3 font-serif text-5xl font-bold">{value}</p>
+      {sub && <p className="mt-1 text-sm font-medium opacity-80">{sub}</p>}
     </div>
   );
 }

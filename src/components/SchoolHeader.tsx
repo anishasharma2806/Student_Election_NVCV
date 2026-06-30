@@ -17,8 +17,10 @@ export function SchoolHeader({ variant = "voter", compact = false }: Props) {
             className="flex items-center justify-center gap-3"
           >
             <span className="h-px w-10 bg-gradient-to-r from-transparent to-gold/50" />
-            <span className="text-gold/70 text-[9px] font-medium tracking-[0.3em] uppercase sm:text-[10px]">
-              {variant === "admin" ? "Election Control Room" : "Electronic Voting Machine"}
+            <span className="text-black/70 text-[9px] font-medium tracking-[0.3em] uppercase sm:text-[10px]">
+              {variant === "admin"
+                ? "Election Control Room"
+                : "Electronic Voting Machine"}
             </span>
             <span className="h-px w-10 bg-gradient-to-l from-transparent to-gold/50" />
           </motion.div>
@@ -27,7 +29,7 @@ export function SchoolHeader({ variant = "voter", compact = false }: Props) {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.05 }}
-            className="mt-1.5 font-serif text-xl font-bold leading-tight gold-text sm:text-2xl"
+            className="mt-1.5 font-serif text-3xl font-bold leading-tight text-black sm:text-4xl md:text-5xl"
             style={{ fontFamily: "Cormorant Garamond, serif" }}
           >
             N.V. Chinmaya Vidyalaya, Shegaon
@@ -37,9 +39,18 @@ export function SchoolHeader({ variant = "voter", compact = false }: Props) {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="mt-0.5 text-[10px] font-light tracking-[0.2em] uppercase text-cream/70 sm:text-xs"
+            className="mt-0.5 text-[10px] font-light tracking-[0.2em] uppercase text-black/70 sm:text-sm"
           >
             Student Council Elections
+          </motion.p>
+
+          <motion.p
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="mt-0.5 text-[10px] font-light tracking-[0.2em] uppercase text-black/70 sm:text-xs"
+          >
+            2026-27
           </motion.p>
         </div>
       </header>
@@ -60,7 +71,9 @@ export function SchoolHeader({ variant = "voter", compact = false }: Props) {
         >
           <span className="hidden sm:block h-px w-16 bg-gradient-to-r from-transparent to-gold/60" />
           <span className="text-gold/80 text-xs font-medium tracking-[0.4em] uppercase">
-            {variant === "admin" ? "Election Control Room" : "Electronic Voting Machine"}
+            {variant === "admin"
+              ? "Election Control Room"
+              : "Electronic Voting Machine"}
           </span>
           <span className="hidden sm:block h-px w-16 bg-gradient-to-l from-transparent to-gold/60" />
         </motion.div>

@@ -60,9 +60,6 @@ export function VoteSuccessOverlay({ candidate, countdown }: Props) {
                 <p className="font-semibold text-lg text-cream">
                   {candidate?.name}
                 </p>
-                <p className="text-xs text-gold/80 tracking-wide uppercase">
-                  {candidate?.position}
-                </p>
               </div>
             </div>
 
