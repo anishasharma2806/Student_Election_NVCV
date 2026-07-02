@@ -6,19 +6,23 @@ type Props = {
 };
 
 export function Emblem({ emblem, className = "" }: Props) {
-  // This automatically looks for a file named 'eagle.png', 'lotus.png', etc.
-  // We use .png, but it will work with .jpg/.jpeg if you name the file correctly.
+  // Ensure this extension matches your actual logo files (.jpg or .png)
   const logoPath = `/logos/${emblem}.jpg`;
 
   return (
-    <div className={`flex items-center justify-center ${className}`}>
+    <div
+      // shrink-0 prevents the box from being crushed by long candidate names
+      // aspect-square forces a perfect 1:1 box regardless of the image inside
+      className={`flex shrink-0 aspect-square items-center justify-center overflow-hidden ${className}`}
+    >
       <img
         src={logoPath}
         alt={`${emblem} logo`}
-        className="h-full w-full object-contain"
-        // If you accidentally delete a logo file, this prevents the site from breaking
+        // max-h-full and max-w-full combined with object-contain ensures
+        // both landscape and portrait images fit perfectly without distortion
+        className="max-h-full max-w-full object-contain drop-shadow-sm"
         onError={(e) => {
-          e.currentTarget.src = "/logos/default.png";
+          e.currentTarget.src = "/logos/default.jpg";
         }}
       />
     </div>

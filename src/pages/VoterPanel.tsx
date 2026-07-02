@@ -7,8 +7,8 @@ import { playVoteSound, primeAudio } from "../lib/sound";
 import { SchoolHeader } from "../components/SchoolHeader";
 import { Emblem } from "../components/Emblem";
 import { VoteSuccessOverlay } from "../components/VoteSuccessOverlay";
-
-const LOCK_SECONDS = 10;
+import { Footer } from "../components/Footer";
+const LOCK_SECONDS = 7;
 // Read password from environment variables, fallback to a default if missing
 const BOOTH_PASSWORD = import.meta.env.VITE_BOOTH_PASSWORD || "admin123";
 
@@ -151,26 +151,35 @@ export function VoterPanel() {
             ))}
           </div>
         </main>
+        <Footer />
       </div>
 
       {confirming && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 px-6 backdrop-blur-sm">
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
           <motion.div
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="w-full max-w-sm rounded-3xl border border-gray-200 bg-white p-8 text-center shadow-2xl"
+            className="w-full max-w-sm rounded-3xl border border-gray-200 bg-white p-6 sm:p-8 text-center shadow-2xl"
           >
             <p className="text-xs uppercase tracking-[0.3em] text-gray-500 font-bold">
               Confirm Your Vote
             </p>
-            <div className="mt-5 flex items-center justify-center gap-4">
-              <Emblem emblem={confirming.emblem} className="h-16 w-16" />
-              <div className="text-left">
-                <p className="whitespace-nowrap font-serif text-3xl font-bold text-black">
+
+            {/* UPDATED CONTAINER */}
+            <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-4 sm:text-left">
+              <Emblem
+                emblem={confirming.emblem}
+                className="h-16 w-16 shrink-0"
+              />
+
+              <div className="w-full min-w-0 flex-1">
+                {/* REMOVED whitespace-nowrap, ADDED break-words and responsive text sizing */}
+                <p className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-black break-words">
                   {confirming.name}
                 </p>
               </div>
             </div>
+
             <div className="mt-7 flex gap-3">
               <button
                 onClick={() => setConfirming(null)}
@@ -193,7 +202,6 @@ export function VoterPanel() {
   );
 }
 
-// ... (Keep your CandidateRow and VoteButton functions exactly as they are here)
 function CandidateRow({ candidate, index, locked, onVote }: any) {
   return (
     <motion.div

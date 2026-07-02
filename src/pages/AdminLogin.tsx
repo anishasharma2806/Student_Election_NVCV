@@ -19,6 +19,7 @@ import {
   type LoginResult,
 } from "../lib/auth";
 import { SchoolHeader } from "../components/SchoolHeader";
+import { Footer } from "../components/Footer";
 
 type Props = { onSuccess: () => void };
 
@@ -180,6 +181,7 @@ export function AdminLogin({ onSuccess }: Props) {
             </span>
           </p>
         </main>
+        <Footer />;
       </div>
 
       {forgotOpen && <ForgotPassword onClose={() => setForgotOpen(false)} />}

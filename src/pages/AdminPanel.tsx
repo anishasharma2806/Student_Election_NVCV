@@ -20,6 +20,7 @@ import {
 import { logout, verifySession, touchSession } from "../lib/auth";
 import { SchoolHeader } from "../components/SchoolHeader";
 import { Emblem } from "../components/Emblem";
+import { Footer } from "../components/Footer";
 
 type Props = { onLogout: () => void };
 
@@ -311,6 +312,7 @@ export function AdminPanel({ onLogout }: Props) {
             displays vote counts.
           </p>
         </main>
+        <Footer />;
       </div>
 
       {confirmReset && (
