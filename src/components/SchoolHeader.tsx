@@ -78,7 +78,7 @@ export function SchoolHeader({ variant = "voter", compact = false }: Props) {
           </motion.div>
         </div>
 
-        {/* RIGHT: Gurudev Photo - Scaled down to match logo height */}
+        
       </div>
     </header>
   );

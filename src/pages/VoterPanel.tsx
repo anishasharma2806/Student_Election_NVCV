@@ -8,6 +8,7 @@ import { SchoolHeader } from "../components/SchoolHeader";
 import { Emblem } from "../components/Emblem";
 import { VoteSuccessOverlay } from "../components/VoteSuccessOverlay";
 import { Footer } from "../components/Footer";
+
 const LOCK_SECONDS = 7;
 // Read password from environment variables, fallback to a default if missing
 const BOOTH_PASSWORD = import.meta.env.VITE_BOOTH_PASSWORD || "admin123";
@@ -81,7 +82,9 @@ export function VoterPanel() {
     setLocked(true);
   };
 
-  const rows = useMemo(() => CANDIDATES, []);
+  // Separate candidates by gender
+  const girls = useMemo(() => CANDIDATES.filter((c) => c.gender === "F"), []);
+  const boys = useMemo(() => CANDIDATES.filter((c) => c.gender === "M"), []);
 
   // --- RENDERING LOGIN SCREEN ---
   if (!isUnlocked) {
@@ -140,15 +143,45 @@ export function VoterPanel() {
         <SchoolHeader variant="voter" compact />
         <main className="mx-auto max-w-6xl px-3 pb-6 sm:px-6">
           <div className="mt-4 space-y-4 md:mt-5 md:space-y-5 lg:space-y-6">
-            {rows.map((c, i) => (
-              <CandidateRow
-                key={c.id}
-                candidate={c}
-                index={i}
-                locked={locked}
-                onVote={() => setConfirming(c)}
-              />
-            ))}
+            {/* Girls Section */}
+            {girls.length > 0 && (
+              <div className="pt-2">
+                <h2 className="border-b-2 border-indigo-100 pb-2 font-serif text-2xl font-bold text-gray-800 md:text-3xl">
+                  Girls
+                </h2>
+                <div className="mt-4 space-y-4 md:mt-5 md:space-y-5 lg:space-y-6">
+                  {girls.map((c, i) => (
+                    <CandidateRow
+                      key={c.id}
+                      candidate={c}
+                      index={i}
+                      locked={locked}
+                      onVote={() => setConfirming(c)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Boys Section */}
+            {boys.length > 0 && (
+              <div className="pt-8">
+                <h2 className="border-b-2 border-indigo-100 pb-2 font-serif text-2xl font-bold text-gray-800 md:text-3xl">
+                  Boys
+                </h2>
+                <div className="mt-4 space-y-4 md:mt-5 md:space-y-5 lg:space-y-6">
+                  {boys.map((c, i) => (
+                    <CandidateRow
+                      key={c.id}
+                      candidate={c}
+                      index={i}
+                      locked={locked}
+                      onVote={() => setConfirming(c)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </main>
         <Footer />
@@ -165,7 +198,6 @@ export function VoterPanel() {
               Confirm Your Vote
             </p>
 
-            {/* UPDATED CONTAINER */}
             <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-4 sm:text-left">
               <Emblem
                 emblem={confirming.emblem}
@@ -173,7 +205,6 @@ export function VoterPanel() {
               />
 
               <div className="w-full min-w-0 flex-1">
-                {/* REMOVED whitespace-nowrap, ADDED break-words and responsive text sizing */}
                 <p className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-black break-words">
                   {confirming.name}
                 </p>
@@ -270,7 +301,9 @@ function VoteButton({ locked, onClick, full = false }: any) {
     <button
       onClick={onClick}
       disabled={locked}
-      className={`${full ? "w-auto px-6" : "px-6 lg:px-8"} group relative inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-indigo-600 to-indigo-800 py-3 text-sm font-bold uppercase tracking-[0.15em] text-white shadow-md transition-all hover:from-indigo-500 hover:to-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-400 disabled:opacity-70 lg:text-base`}
+      className={`${
+        full ? "w-auto px-6" : "px-6 lg:px-8"
+      } group relative inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-indigo-600 to-indigo-800 py-3 text-sm font-bold uppercase tracking-[0.15em] text-white shadow-md transition-all hover:from-indigo-500 hover:to-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:from-gray-300 disabled:to-gray-400 disabled:opacity-70 lg:text-base`}
     >
       <Vote className="h-4 w-4 lg:h-5 lg:w-5" />
       {locked ? "Locked" : "Vote"}

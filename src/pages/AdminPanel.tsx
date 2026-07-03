@@ -312,7 +312,7 @@ export function AdminPanel({ onLogout }: Props) {
             displays vote counts.
           </p>
         </main>
-        <Footer />;
+        <Footer />
       </div>
 
       {confirmReset && (
@@ -364,7 +364,10 @@ function StatCard({ icon, label, value, sub, bgClass, iconClass }: any) {
           {label}
         </span>
       </div>
-      <p className="mt-3 font-serif text-5xl font-bold">{value}</p>
+      {/* Changed text-5xl to text-3xl md:text-4xl and added truncate */}
+      <p className="mt-3 truncate font-serif text-3xl font-bold md:text-4xl">
+        {value}
+      </p>
       {sub && <p className="mt-1 text-sm font-medium opacity-80">{sub}</p>}
     </div>
   );

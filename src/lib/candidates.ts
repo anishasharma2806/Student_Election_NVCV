@@ -33,7 +33,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student1",
     serial: 1,
-    name: "Hiteshi Kasliwal",
+    name: "HITESH KASLIWAL",
     photo: "/candidates/student1.jpg",
     emblem: "sunflower",
     accent: "#d4af37", // Gold
@@ -42,7 +42,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student2",
     serial: 2,
-    name: "Hrutuja Sable",
+    name: "HRUTUJA SABLE",
     photo: "/candidates/student2.jpg",
     emblem: "clock",
     accent: "#e879a6", // Soft Pink
@@ -51,7 +51,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student3",
     serial: 3,
-    name: "AARYA DATTATRAY KATHOLE",
+    name: "AARYA KATHOLE",
     photo: "/candidates/student3.jpg",
     emblem: "star",
     accent: "#f0a23b", // Orange-Yellow
@@ -60,7 +60,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student4",
     serial: 4,
-    name: "MANVI RITESH SANGHAVI",
+    name: "MANVI SANGHAVI",
     photo: "/candidates/student4.jpg",
     emblem: "trophy",
     accent: "#ff8c42", // Bright Orange
@@ -69,7 +69,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student5",
     serial: 5,
-    name: "Aarushi Agrawal",
+    name: "AARUSHI AGRAWAL",
     photo: "/candidates/student5.jpg",
     emblem: "dart",
     accent: "#f5d442", // Yellow
@@ -78,7 +78,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student6",
     serial: 6,
-    name: "ANVI SHANKAR SURATKAR",
+    name: "ANVI SURATKAR",
     photo: "/candidates/student6.jpg",
     emblem: "sun",
     accent: "#2dd4bf", // Teal
@@ -87,7 +87,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student7",
     serial: 7,
-    name: "Shambhavi Sunil Joshi",
+    name: "SHAMBHAVI JOSHI",
     photo: "/candidates/student7.jpg",
     emblem: "crown",
     accent: "#5b8def", // Soft Blue
@@ -96,7 +96,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student8",
     serial: 8,
-    name: "Lavanya Gadodiya",
+    name: "LAVANYA GADODIYA",
     photo: "/candidates/student8.jpg",
     emblem: "tulip",
     accent: "#8B5CF6", // Purple
@@ -105,7 +105,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student9",
     serial: 9,
-    name: "Shubhada Yashvant Lokhande",
+    name: "SHUBHADA LOKHANDE",
     photo: "/candidates/student9.jpg",
     emblem: "unity",
     accent: "#ef4444", // Red
@@ -114,7 +114,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student10",
     serial: 10,
-    name: "Ananya chahakar",
+    name: "ANANYA CHAHAKAR",
     photo: "/candidates/student10.jpg",
     emblem: "pen",
     accent: "#10b981", // Emerald Green
@@ -123,7 +123,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student11",
     serial: 11,
-    name: "Anushree Shashikant Bawane",
+    name: "ANUSHREE BAWANE",
     photo: "/candidates/student11.jpg",
     emblem: "eagle",
     accent: "#1d4ed8", // Royal Blue
@@ -132,7 +132,7 @@ export const CANDIDATES: Candidate[] = [
   {
     id: "student12",
     serial: 12,
-    name: "DEVYANI AMAR GOMASE",
+    name: "DEVYANI GOMASE",
     photo: "/candidates/student12.jpg",
     emblem: "school",
     accent: "#f43f5e", // Rose Red
@@ -140,8 +140,8 @@ export const CANDIDATES: Candidate[] = [
   },
   {
     id: "student13",
-    serial: 13,
-    name: "RITWIK VISHNUGOPAL CHAUDHARI",
+    serial: 1,
+    name: "RITWIK CHAUDHARI",
     photo: "/candidates/student13.jpg",
     emblem: "rose",
     accent: "#84cc16", // Lime Green
@@ -149,8 +149,8 @@ export const CANDIDATES: Candidate[] = [
   },
   {
     id: "student14",
-    serial: 14,
-    name: "ASMIT AMIT DOLAS",
+    serial: 2,
+    name: "ASMIT DOLAS",
     photo: "/candidates/student14.jpg",
     emblem: "flames",
     accent: "#06b6d4", // Cyan
@@ -158,8 +158,8 @@ export const CANDIDATES: Candidate[] = [
   },
   {
     id: "student15",
-    serial: 15,
-    name: "PRIYANSHU PRAVIN MASNE",
+    serial: 3,
+    name: "PRIYANSHU MASNE",
     photo: "/candidates/student15.jpg",
     emblem: "sword",
     accent: "#d946ef", // Fuchsia
@@ -167,8 +167,8 @@ export const CANDIDATES: Candidate[] = [
   },
   {
     id: "student16",
-    serial: 16,
-    name: "GAURANK PRADIP RATHI",
+    serial: 4,
+    name: "GAURANK RATHI",
     photo: "/candidates/student16.jpg",
     emblem: "open-book",
     accent: "#f97316", // Burnt Orange
@@ -176,8 +176,8 @@ export const CANDIDATES: Candidate[] = [
   },
   {
     id: "student17",
-    serial: 17,
-    name: "PARTH JAYANT PALIWAL",
+    serial: 5,
+    name: "PARTH PALIWAL",
     photo: "/candidates/student17.jpg",
     emblem: "mic",
     accent: "#4338ca", // Indigo
@@ -185,8 +185,8 @@ export const CANDIDATES: Candidate[] = [
   },
   {
     id: "student18",
-    serial: 18,
-    name: "SANCHIT SHASHKANT GHATOL",
+    serial: 6,
+    name: "SANCHIT GHATOL",
     photo: "/candidates/student18.jpg",
     emblem: "bell",
     accent: "#14b8a6", // Dark Teal
@@ -194,8 +194,8 @@ export const CANDIDATES: Candidate[] = [
   },
   {
     id: "student19",
-    serial: 19,
-    name: "LIKHIT MANOJ RATHI",
+    serial: 7,
+    name: "LIKHIT RATHI",
     photo: "/candidates/student19.jpg",
     emblem: "lion",
     accent: "#be185d", // Dark Pink
