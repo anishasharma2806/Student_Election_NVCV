@@ -79,17 +79,7 @@ export function SchoolHeader({ variant = "voter", compact = false }: Props) {
         </div>
 
         {/* RIGHT: Gurudev Photo - Scaled down to match logo height */}
-        <div className="relative z-10 shrink-0">
-          <img
-            src="/gurudev.png"
-            alt="Gurudev"
-            className="h-16 w-auto object-contain drop-shadow-xl sm:h-24 md:h-28"
-          />
-        </div>
       </div>
-
-      {/* Decorative gradient line */}
-      <div className="relative z-30 h-1 w-full bg-gradient-to-r from-amber-400 via-emerald-500 to-indigo-500" />
     </header>
   );
 }
